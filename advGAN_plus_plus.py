@@ -55,8 +55,9 @@ class AdvGANPlusPlus_Attack:
         # 3. Discriminator (D)
         self.netDisc = Discriminator(image_nc).to(device)
 
-        self.optimizer_G = torch.optim.Adam(self.netG.parameters(), lr=0.01, betas=(0.5, 0.99))
-        self.optimizer_D = torch.optim.Adam(self.netDisc.parameters(), lr=0.01, betas=(0.5, 0.99))
+        # [FIX] Paper-aligned LR: 0.01 -> 0.0002 for stable GAN training
+        self.optimizer_G = torch.optim.Adam(self.netG.parameters(), lr=0.0002, betas=(0.5, 0.999))
+        self.optimizer_D = torch.optim.Adam(self.netDisc.parameters(), lr=0.0002, betas=(0.5, 0.999))
 
     def train_batch(self, x, labels):
         batch_size = x.size(0)
@@ -91,7 +92,8 @@ class AdvGANPlusPlus_Attack:
         pred_fake = self.netDisc(adv_images)
         loss_G_gan = F.mse_loss(pred_fake, torch.ones_like(pred_fake))
 
-        loss_pert = F.mse_loss(adv_images, x) 
+        # [FIX] Paper Eq: L_pert = E_x[||x - G(z|f(x))||_2^2]  (L2 squared norm, not MSE mean)
+        loss_pert = torch.mean(torch.sum((adv_images - x).pow(2).view(batch_size, -1), dim=1))
 
         logits_adv, _ = self.target_model(adv_images)
         probs_adv = F.softmax(logits_adv, dim=1)
