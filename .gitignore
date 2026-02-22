@@ -1,0 +1,25 @@
+# Virtual environments
+.venv/
+.venv_*/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# IDE
+.vscode/
+.idea/
+
+# Datasets (large files)
+dataset/
+
+# Experiment outputs (optional - uncomment if you want to track)
+# experiments/
+
+# Distribution
+.dist/
+
+# OS files
+Thumbs.db
+.DS_Store
